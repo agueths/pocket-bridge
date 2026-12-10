@@ -16,21 +16,28 @@ or software version.
 | Architecture | ARM64 |
 | Operating system | dArkOS |
 | Base distribution | Debian 13 (Trixie) |
-| Kernel | Linux 5.10.x |
+| Kernel | Linux 5.10.226 |
 | Frontend | EmulationStation |
 | Graphics | DRM/KMS |
 
 ### Validated on this device
 
-- USB OTG Host connection.
+The complete Pocket Bridge session was successfully tested
+using the public repository clone.
+
+- USB OTG Host connection and 5V power.
 - ADB communication with Android.
-- scrcpy client execution.
+- Automatic Android device detection.
+- ADB server recovery with root privileges.
+- scrcpy client and server execution.
 - Android screen mirroring.
 - Fullscreen display.
 - UHID gamepad forwarding.
-- Physical button monitoring.
-- Exit shortcut.
-- EmulationStation restoration.
+- Physical button monitoring through evdev.
+- Function + Start exit shortcut.
+- scrcpy process termination.
+- Input monitor cleanup.
+- EmulationStation restoration after session exit.
 - Launching through the Ports menu.
 
 ## 2. Android device

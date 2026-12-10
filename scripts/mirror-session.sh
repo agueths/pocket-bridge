@@ -35,6 +35,7 @@ EMULATIONSTATION_SERVICE="${EMULATIONSTATION_SERVICE:-emulationstation.service}"
 
 LOCK="/tmp/pocket-bridge.lock"
 HOTKEY_PID=""
+SCRCPY_PID=""
 
 exec 9>"$LOCK"
 
@@ -69,6 +70,7 @@ if [[ ! -f "$PROJECT_DIR/scripts/mirror-hotkey.py" ]]; then
     exit 1
 fi
 
+
 # Retorna os dispositivos autorizados e conectados.
 authorized_devices() {
     "$ADB" devices | awk 'NR > 1 && $2 == "device" {print $1}'
@@ -79,12 +81,42 @@ device_ready() {
     "$ADB" -s "$SERIAL" get-state 2>/dev/null | grep -qx device
 }
 
+# Reinicia o servidor ADB com privilégios de root.
+restart_adb_server() {
+    echo "Tentando reiniciar o servidor ADB como root..."
+
+    sudo -n "$ADB" kill-server >/dev/null 2>&1 || true
+
+    if ! sudo -n "$ADB" start-server; then
+        echo "Falha ao iniciar o servidor ADB."
+        return 1
+    fi
+
+    for i in {1..5}; do
+        sleep 1
+    done
+}
+
 # Seleciona o Android.
 SERIAL="${ANDROID_SERIAL:-}"
 
-if [[ -z "$SERIAL" ]]; then
+if [[ -n "$SERIAL" ]]; then
+    # Serial configurado manualmente.
+    if ! device_ready; then
+        restart_adb_server || exit 1
+    fi
+else
+    # Tenta detectar automaticamente o dispositivo.
     DEVICES="$(authorized_devices)"
     DEVICE_COUNT="$(printf '%s\n' "$DEVICES" | grep -c . || true)"
+
+    # Se nenhum dispositivo estiver disponível, recupera o ADB.
+    if [[ "$DEVICE_COUNT" -eq 0 ]]; then
+        restart_adb_server || exit 1
+
+        DEVICES="$(authorized_devices)"
+        DEVICE_COUNT="$(printf '%s\n' "$DEVICES" | grep -c . || true)"
+    fi
 
     if [[ "$DEVICE_COUNT" -ne 1 ]]; then
         echo "É necessário exatamente um dispositivo Android autorizado."
@@ -94,26 +126,6 @@ if [[ -z "$SERIAL" ]]; then
     fi
 
     SERIAL="$DEVICES"
-fi
-
-# Tenta recuperar o servidor ADB se necessário.
-if ! device_ready; then
-    echo "ADB sem acesso ao dispositivo. Tentando reiniciar servidor como root..."
-
-    sudo -n "$ADB" kill-server >/dev/null 2>&1 || true
-
-    if ! sudo -n "$ADB" start-server; then
-        echo "Falha ao iniciar o servidor ADB."
-        exit 1
-    fi
-
-    for i in {1..5}; do
-        if device_ready; then
-            break
-        fi
-
-        sleep 1
-    done
 fi
 
 if ! device_ready; then
@@ -129,22 +141,33 @@ if [[ ! -e "$INPUT_DEVICE" ]]; then
     exit 1
 fi
 
-# Para o frontend.
-if ! sudo -n systemctl stop "$EMULATIONSTATION_SERVICE"; then
-    echo "Não foi possível parar o EmulationStation."
-    exit 1
-fi
-
 restore_es() {
+    # Encerra o scrcpy, caso ainda esteja executando.
+    if [[ -n "$SCRCPY_PID" ]]; then
+        kill "$SCRCPY_PID" 2>/dev/null || true
+        wait "$SCRCPY_PID" 2>/dev/null || true
+    fi
+
+    # Encerra o monitor de controles.
     if [[ -n "$HOTKEY_PID" ]]; then
         kill "$HOTKEY_PID" 2>/dev/null || true
         wait "$HOTKEY_PID" 2>/dev/null || true
     fi
 
+    # Restaura o frontend.
     sudo -n systemctl start "$EMULATIONSTATION_SERVICE"
 }
 
+# Registra a limpeza antes de interromper o frontend.
 trap restore_es EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Stop frontend
+if ! sudo -n systemctl stop "$EMULATIONSTATION_SERVICE"; then
+    echo "Falha ao parar o EmulationStation."
+    exit 1
+fi
 
 sleep 2
 
@@ -168,6 +191,17 @@ SCRCPY_PID=$!
     "$EXIT_BUTTON_2" &
 
 HOTKEY_PID=$!
+
+# Aguarda o scrcpy ou o monitor de controles.
+while kill -0 "$SCRCPY_PID" 2>/dev/null; do
+    if ! kill -0 "$HOTKEY_PID" 2>/dev/null; then
+        echo "Monitor de controles encerrado inesperadamente."
+        kill "$SCRCPY_PID" 2>/dev/null || true
+        break
+    fi
+
+    sleep 1
+done
 
 wait "$SCRCPY_PID"
 RESULT=$?

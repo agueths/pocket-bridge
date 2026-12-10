@@ -92,35 +92,78 @@ The client executable should be available at:
 build-client/app/scrcpy
 ```
 
-## 4. Configure Android
+## 4. Configure Android and USB connection
 
 On the Android device:
 
 1. Enable Developer Options.
 2. Enable USB debugging.
-3. Connect the device to the Linux handheld.
-4. Approve the USB debugging authorization prompt.
+3. Connect the device to the Linux handheld using a data-capable USB cable.
+4. Select File Transfer (MTP), if required by the Android device.
+5. Approve the USB debugging authorization prompt.
 
-Check the connection:
+Check the physical USB connection:
+
+```bash
+lsusb
+```
+
+The Android device should appear in the USB device list.
+
+Check ADB connectivity:
 
 ```bash
 adb devices -l
 ```
 
-The device should appear with the state device.
+The device should appear with the state `device`.
 
-If the device is not detected, check the USB cable, OTG mode,
-Android USB settings and ADB permissions.
+### ADB permissions
+
+On some handhelds, the ADB server may need to run with root privileges
+to access the USB device.
+
+If the Android device appears in `lsusb` but not in `adb devices`,
+try restarting the ADB server:
+
+```bash
+adb kill-server
+sudo adb start-server
+adb devices -l
+```
+
+Pocket Bridge attempts this recovery automatically when necessary.
+
+If the device appears as `unauthorized`, unlock Android and approve
+the USB debugging authorization prompt.
 
 ## 5. USB OTG configuration
 
-The handheld must operate as a USB Host.
+The handheld must operate as a USB Host and provide power to the
+connected Android device.
 
-The exact procedure depends on the device. Some handhelds require
-a hardware-specific OTG mode switch or power-control configuration.
+Some handhelds require a hardware-specific procedure to:
+
+- Enable USB OTG Host mode.
+- Enable 5V power output on the OTG port.
+
+On the tested MiniLoong Pocket 1 environment, both settings must
+be enabled before connecting the Android device.
+
+The exact procedure depends on the handheld and its hardware.
+Use the device-specific configuration script or documentation.
 
 Do not reuse GPIO numbers, sysfs paths or power-control commands
 from another handheld without verifying its hardware documentation.
+
+After enabling OTG Host mode and 5V power, verify the connection:
+
+```bash
+lsusb
+adb devices -l
+```
+
+The Android device should be visible to USB and authorized by ADB.
 
 ## 6. Input device identification
 
