@@ -1,0 +1,25 @@
+# Configurações locais
+config/config.local
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# Arquivos temporários
+*.tmp
+*.swp
+*~
+
+# Builds
+build/
+build-client/
+
+# Binários compilados
+scrcpy
+scrcpy-server
+
+# Python
+__pycache__/
+*.py[cod]

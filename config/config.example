@@ -1,0 +1,26 @@
+
+# Pocket Bridge example configuration
+# Copy to config/config.local and adapt to your device.
+
+# Android device serial.
+# Leave empty to allow automatic detection when exactly one device is connected.
+ANDROID_SERIAL=""
+
+# Path to the scrcpy source/build directory.
+SCRCPY_DIR="$HOME/src/scrcpy"
+
+# Linux input device used to monitor physical buttons.
+# Set this to your controller's event device or stable symlink.
+INPUT_DEVICE=""
+
+# EmulationStation systemd service.
+EMULATIONSTATION_SERVICE="emulationstation.service"
+
+# Video configuration.
+VIDEO_BIT_RATE="8M"
+MAX_SIZE="1280"
+MAX_FPS="30"
+
+# Exit shortcut (hardware-specific Linux input event codes).
+EXIT_BUTTON_1="316"
+EXIT_BUTTON_2="315"
