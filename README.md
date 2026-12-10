@@ -1,18 +1,29 @@
 # Pocket Bridge
 
-Turn your Linux handheld into a USB display and gamepad for Android devices.
+Turn your Linux handheld into a USB-connected display and gamepad for Android devices.
 
-Pocket Bridge is an experimental project that uses a Linux handheld
-as a display and controller interface for an Android smartphone.
+Pocket Bridge is an experimental project that allows a Linux handheld to act as an external display and controller interface for an Android smartphone.
+
+The Android device handles the processing, while the Linux handheld receives the mirrored screen and forwards physical controller input.
 
 ## Features
 
-- USB connection between Linux handheld and Android device.
-- Android screen mirroring using scrcpy.
-- Virtual gamepad forwarding using UHID.
-- Physical button monitoring.
-- Configurable exit shortcut.
-- EmulationStation integration.
+- USB connection between a Linux handheld and an Android device.
+- Android screen mirroring using [scrcpy](https://github.com/Genymobile/scrcpy).
+- Virtual gamepad forwarding through UHID.
+- Physical button monitoring using Python and evdev.
+- Configurable hardware button shortcut to exit the session.
+- EmulationStation integration with automatic restoration after the session ends.
+
+## Requirements
+
+- A Linux handheld with USB OTG Host support.
+- An Android device with USB debugging enabled.
+- A USB data cable.
+- Android Debug Bridge (ADB).
+- [scrcpy](https://github.com/Genymobile/scrcpy), built with UHID gamepad support.
+- Python 3 and python-evdev.
+- systemd.
 
 ## Documentation
 
@@ -22,28 +33,27 @@ as a display and controller interface for an Android smartphone.
 
 ## Project status
 
-The initial implementation was tested using a MiniLoong Pocket 1
-and a POCO F7.
+Pocket Bridge is experimental.
 
-Compatibility with other devices is not guaranteed.
+The initial implementation has been successfully tested with:
 
-## Dependencies
+- **Linux handheld:** MiniLoong Pocket 1.
+- **Android device:** POCO F7.
 
-- Linux
-- Android Debug Bridge (ADB)
-- scrcpy
-- Python 3
-- python-evdev
-- systemd
+The complete session, including screen mirroring, gamepad forwarding, exit shortcut, and EmulationStation restoration, has been validated on this hardware combination.
+
+Compatibility with other devices and configurations is not guaranteed.
+
+See [Tested hardware](docs/tested-hardware.md) for more details.
 
 ## Credits
 
-Pocket Bridge was created by **Alexandre Gueths**.
+Created by **Alexandre Gueths**.
 
-If you use, modify, or build upon this project, please preserve the original copyright notice and consider crediting the original project:
-
-[Link para o repositório Pocket Bridge](https://github.com/agueths/pocket-bridge).
+Repository: [github.com/agueths/pocket-bridge](https://github.com/agueths/pocket-bridge).
 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+When redistributing this project or substantial portions of it, preserve the original copyright and license notices.
